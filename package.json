@@ -1,0 +1,16 @@
+{
+  "name": "project-sentinel",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "app",
+    "services/*",
+    "scripts"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=app",
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "test:services": "npm run test --workspace=services/auth-service --workspace=services/payment-service --workspace=services/email-service"
+  }
+}

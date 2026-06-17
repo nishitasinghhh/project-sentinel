@@ -1,0 +1,6 @@
+{
+  "name": "@sentinel/scripts",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Utility and chaos-engineering scripts for project-sentinel"
+}
