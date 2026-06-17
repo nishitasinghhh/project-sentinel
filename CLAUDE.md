@@ -1,63 +1,43 @@
-# CLAUDE.md
-
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
-## Commands
-
-```bash
-# Install all workspace dependencies from root
-npm install
-
-# Run Next.js dev server
-npm run dev
-
-# Test all services
-npm run test:services
-# or per-service:
-npm run test --workspace=services/auth-service
-npm run test --workspace=services/payment-service
-npm run test --workspace=services/email-service
-
-# Build a service
-npm run build --workspace=services/auth-service
-
-# Run a service (ts-node, from its directory)
-npm run start --workspace=services/auth-service
-```
+# Project Sentinel — Autonomous Incident Resolution Engine
 
 ## Architecture
+- Monorepo with npm workspaces
+- /app: Next.js dashboard (reads from SQLite)
+- /services: 3 Node.js microservices (auth, payment, email)
+- /scripts: Chaos Monkey + health check utilities
+- /docs: Incident history log + post-mortem reports
 
-This is an **npm workspaces monorepo** with three top-level workspace groups:
+## Code Standards (2026)
+- TypeScript strict mode in all files
+- Every exported function must have a JSDoc header with @param and @returns
+- Naming: camelCase for variables/functions, PascalCase for components/classes, UPPER_SNAKE_CASE for constants
+- No `any` types — use proper interfaces and type definitions
+- Use `satisfies` over `as` for type assertions where possible
+- All services must have unit tests with Jest
+- All components must be functional (no class components)
+- Prefer server components by default in Next.js
 
-| Workspace | Purpose |
-|-----------|---------|
-| `app/` | Next.js (App Router) frontend dashboard — TypeScript + Tailwind |
-| `services/*` | Independent Node.js + TypeScript microservices |
-| `scripts/` | Utility and chaos-engineering scripts (populated later) |
+## Resolution Protocol
+- BEFORE applying any fix, read /docs/incident-history.log
+- If the same fix pattern has been attempted before and failed, use Thinking Mode to find an alternative approach
+- Every fix MUST include a regression test
+- After fixing, run the affected service's test suite (npm test) before committing
+- Log every resolution to /docs/incident-history.log in this format:
+  [ISO_TIMESTAMP] SERVICE: <name> | BUG: <type> | FIX: <description> | TEST: PASS/FAIL
+- Never commit a fix that has failing tests
 
-### Services
+## Service Health Statuses
+- HEALTHY: Service running, all tests pass (green)
+- WARNING: Service running, some tests failing (yellow)
+- CRITICAL: Service crashed or build fails (red)
+- INVESTIGATING: Agent is diagnosing the issue (blue)
+- RESOLVED: Fix applied and verified (purple)
 
-All three services follow the same functional pattern:
+## Dashboard Rules
+- Dark mode only — use Tailwind dark: classes
+- All UI built through Claude Code prompts, never manual CSS
+- Dashboard reads service status from SQLite database at /data/sentinel.db
 
-- **`services/auth-service`** — `authenticateUser(userId)` → randomly succeeds/fails (70% pass rate)
-- **`services/payment-service`** — `processPayment(amount, currency)` → validates amount > 0 and ISO 4217 currency, randomly succeeds/fails (80% pass rate)
-- **`services/email-service`** — `sendEmail(to, subject, body)` → validates email format and non-empty subject, randomly succeeds/fails (85% pass rate)
-
-Every service exports:
-- A primary async function (the service operation)
-- `healthCheck()` → `{ status: 'HEALTHY', uptime: number }`
-
-All service functions write timestamped entries to `services/logs/<service-name>.log` (created on first write; the directory is gitignored).
-
-### TypeScript conventions
-
-- Strict mode enabled (`"strict": true`) — no `any` types
-- JSDoc required on all exported functions
-- Each service compiles with its own `tsconfig.json` (`outDir: ./dist`)
-- Tests use `ts-jest`; the `testMatch` pattern is `**/*.test.ts`
-- Log paths use `path.resolve(__dirname, '../logs/<service>.log')` — correct when running via `ts-node` from the service root; adjust `LOG_DIR` env var for compiled runs from `dist/`
-
-### Key paths
-
-- `services/logs/` — runtime log files (gitignored, directory kept via `.gitkeep`)
-- `docs/incident-history.log` — manually maintained incident record
+## Git Standards
+- Conventional Commits (feat:, fix:, refactor:, test:, docs:)
+- No commits without passing lint + type check on changed files
