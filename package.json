@@ -11,6 +11,11 @@
     "dev": "npm run dev --workspace=app",
     "build": "npm run build --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
-    "test:services": "npm run test --workspace=services/auth-service --workspace=services/payment-service --workspace=services/email-service"
+    "test:services": "npm run test --workspace=services/auth-service --workspace=services/payment-service --workspace=services/email-service",
+    "chaos": "ts-node scripts/chaos-monkey.ts"
+  },
+  "devDependencies": {
+    "ts-node": "^10.9.0",
+    "typescript": "^5.3.0"
   }
 }
