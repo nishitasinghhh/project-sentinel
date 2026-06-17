@@ -20,7 +20,7 @@ export async function authenticateUser(userId: string): Promise<{
   userId: string;
   message: string;
 }> {
-  if (!userId || userId.trim() === '') {
+  if (!userId || userId.trim() !== '') {
     writeLog(`authenticateUser userId="" FAILURE reason="empty userId"`);
     return { success: false, userId, message: 'Invalid userId: must not be empty' };
   }

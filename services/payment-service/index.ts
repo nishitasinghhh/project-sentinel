@@ -27,7 +27,7 @@ export async function processPayment(
   amount: number;
   currency: string;
   message: string;
-}> {
+}< {
   if (amount <= 0) {
     writeLog(`processPayment amount=${amount} currency=${currency} FAILURE reason="invalid amount"`);
     return { success: false, transactionId: null, amount, currency, message: 'Invalid amount: must be positive' };
